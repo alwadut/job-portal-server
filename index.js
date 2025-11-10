@@ -2,7 +2,7 @@ const express = require('express')
 const cors = require('cors')
 const app = express()
 const port = process.env.PORT || 3000;
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 
 
@@ -27,12 +27,23 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
+    // api initialize for job as 
+    const jobsCollection =client.db('job-portal').collection('job')
+  
 
-    const jobsCollection = client.db('job_portal').collection('job')
     //jobs api call
+    app.get('/jobs',async(req,res)=>{
+      const corsor = jobsCollection.find();
+      const result = await corsor.toArray();
+      res.send(result)
+    })
 
-
-
+    app.get('/jobs/:id',async(req,res)=>{
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)}
+      const result = await jobsCollection.findOne(query);
+      res.send(result);
+    })
 
 
 
