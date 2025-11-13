@@ -28,7 +28,8 @@ async function run() {
     await client.connect();
 
     // api initialize for job as 
-    const jobsCollection =client.db('job-portal').collection('job')
+    const jobsCollection =client.db('job-portal').collection('job');
+    const applicationCollection = client.db('job-portal').collection('applications')
   
 
     //jobs api call
@@ -45,8 +46,38 @@ async function run() {
       res.send(result);
     })
 
+    //job application related api s 
 
+    app.get('/applications',async(req,res)=>{
+    
+      const email = req.query.email;
+      const query ={
+        application : email
+      }
+      const result = await applicationCollection.find(query).toArray();
 
+      //bad option try different way 
+
+      for (const application of result){
+        const jobId = application.jobId;
+        const jobQuery = {_id: new ObjectId(jobId)}
+        const job = await jobsCollection.findOne(jobQuery);
+        application.company = job.company;
+        application.title = job.title;
+        application.company_logo = job.company_logo;
+      }
+
+      res.send(result)
+      
+    })
+
+    app.post('/applications',async( req,res)=>{
+      const application = req.body;
+      console.log(application);
+      const result = await applicationCollection.insertOne(application)
+      res.send(result)
+    });
+    
 
 
 
